@@ -1,8 +1,10 @@
+using BistPortfoyUygulaması.Services;
 var builder = WebApplication.CreateBuilder(args);
+
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-
+builder.Services.AddScoped<IHisseServisi, HisseServisi>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -13,12 +15,20 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.Use(async (context, next) =>
+{
+  Console.WriteLine($"Request: {context.Request.Method} {context.Request.Path}");
+    await next();
+    Console.WriteLine($"Response: {context.Response.StatusCode}");
+});
 app.UseHttpsRedirection();
 app.UseRouting();
-
 app.UseAuthorization();
-
 app.MapStaticAssets();
+app.MapControllerRoute(
+   name: "bistDetay",
+    pattern: "bist/{id:int}",
+    defaults: new { controller = "Hisse", action = "Detay" });
 
 app.MapControllerRoute(
     name: "default",
