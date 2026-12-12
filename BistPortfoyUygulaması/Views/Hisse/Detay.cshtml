@@ -1,0 +1,51 @@
+﻿@model Hisse
+@{
+	ViewData["Title"]= (Model.Ad + " Detayları");
+}
+@if (Model == null)
+{
+	<p>Hisse bulunamadı.</p>
+}
+else
+{
+	<h2>@Model.Ad Detayları</h2>
+	<table class="table">
+		<tr>
+			<th>Ad</th>
+			<td>@Model.Ad</td>
+		</tr>
+		<tr>
+			<th>Kod</th>
+			<td>@Model.Kod</td>
+		</tr>
+		<tr>
+			<th>Sektör</th>
+			<td>@Model.Sektor</td>
+		</tr>
+		<tr>
+			<th>Fiyat</th>
+			<td>@Model.Fiyat.ToString("C")</td>
+		</tr>
+		<tr>
+			<th>Günlük Değişim</th>
+			@if (Model.GunlukDegisim > 0)
+			{
+				<td style="color: green;">%@Model.GunlukDegisim.ToString("F2")</td>
+			}
+			else if (Model.GunlukDegisim < 0)
+			{
+				<td style="color: red;">%@Model.GunlukDegisim.ToString("F2")</td>
+			}
+			else
+			{
+				<td>%@Model.GunlukDegisim.ToString("F2")</td>
+			}
+		</tr>
+	</table>
+	<a asp-action="Index" class="btn btn-primary">Geri Dön</a>
+}
+@section Scripts {
+	<script>
+		console.log("Hisse Detay Sayfası Yüklendi");
+	</script>
+}

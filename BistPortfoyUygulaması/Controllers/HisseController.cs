@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;   
 using BistPortfoyUygulaması.Services;
+using BistPortfoyUygulaması.Models;
 namespace BistPortfoyUygulaması.Controllers
 {
     public class HisseController: Controller
@@ -13,19 +14,33 @@ namespace BistPortfoyUygulaması.Controllers
 
         public IActionResult Index()
         {
-            return Content($"Hisse Sayfasına Hoşgeldiniz Hisseler listeleniyor: {_hisseServisi.TumHisseleriGetir()}");
+            List<Hisse> hisseler = _hisseServisi.TumHisseleriGetir();   
+            return View(hisseler);
+
         }
 
 
         public IActionResult Detay(int? id)
         {
+
+
+
             if (id == null || id <= 0)
             {
                 return NotFound("Geçersiz hisse ID");
             }
             else
             {
-                return Content($"Hisse Detay Sayfasına Hoşgeldiniz Hisse Id: {id}");
+                var hisse = _hisseServisi.HisseGetir(id.Value);
+                if (hisse == null)
+                {
+                    return NotFound("Hisse bulunamadı");
+                }
+                else
+                {
+                    return View(hisse);
+                }
+
             }
         }
         public IActionResult Ara(string? kod, int sayfa = 1)

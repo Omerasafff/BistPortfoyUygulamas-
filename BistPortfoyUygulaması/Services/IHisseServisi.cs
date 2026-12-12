@@ -1,7 +1,9 @@
-﻿namespace BistPortfoyUygulaması.Services
+﻿using BistPortfoyUygulaması.Models;
+namespace BistPortfoyUygulaması.Services
 {
     public interface IHisseServisi
     {
-        string TumHisseleriGetir();
+           List<Hisse> TumHisseleriGetir();
+        Hisse? HisseGetir(int id);
     }
 }
