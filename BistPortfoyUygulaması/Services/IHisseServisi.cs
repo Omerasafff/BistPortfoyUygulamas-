@@ -5,5 +5,6 @@ namespace BistPortfoyUygulaması.Services
     {
            List<Hisse> TumHisseleriGetir();
         Hisse? HisseGetir(int id);
+        void HisseEkle(Hisse yeniHisse);
     }
 }

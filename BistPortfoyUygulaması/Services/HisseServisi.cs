@@ -21,5 +21,10 @@ namespace BistPortfoyUygulaması.Services
         {
             return _hisseler.FirstOrDefault(h => h.Id == id);
         }
+        public void HisseEkle(Hisse yeniHisse)
+        {
+            yeniHisse.Id = _hisseler.Max(h => h.Id) + 1; // Yeni hisseye benzersiz bir Id atama
+            _hisseler.Add(yeniHisse);
+        }
     }
 }

@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;   
+﻿using Microsoft.AspNetCore.Mvc;
 using BistPortfoyUygulaması.Services;
 using BistPortfoyUygulaması.Models;
+using BistPortfoyUygulaması.ViewModels;
 namespace BistPortfoyUygulaması.Controllers
 {
     public class HisseController : Controller
@@ -19,7 +20,31 @@ namespace BistPortfoyUygulaması.Controllers
 
         }
 
-
+        [HttpGet]
+        public IActionResult Ekle()
+        {
+            return View();
+        }
+        [HttpPost]
+        public IActionResult Ekle(HisseEkleVM hisse)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(hisse);
+            }
+            Hisse yeniHisse = new Hisse
+            {
+                Ad = hisse.Ad,
+                Kod = hisse.Kod.ToUpper(),
+                Fiyat = hisse.Fiyat,
+                Miktar = hisse.Miktar,
+                Sektor = hisse.Sektor,
+                GunlukDegisim = hisse.GunlukDegisim
+            };
+            _hisseServisi.HisseEkle(yeniHisse);
+            TempData["BasariliMesaj"] = $"{yeniHisse.Ad} ({yeniHisse.Kod}) başarıyla eklendi.";
+            return RedirectToAction("Index");
+        }
         public IActionResult Detay(int? id)
         {
 
