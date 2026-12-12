@@ -8,44 +8,12 @@
 }
 else 
 {
-	<table class="table table-striped">
-		<thead>
-			<tr>
-				<th>Ad</th>
-				<th>Kod</th>
-				<th>Sektör</th>
-				<th>Fiyat</th>
-				<th>Günlük Değişim</th>
-				<th>Detay</th>
-			</tr>
-		</thead>
-		<tbody>
-			@foreach (var hisse in Model)
-			{
-				<tr>
-					<td>@hisse.Ad</td>
-					<td>@hisse.Kod</td>
-					<td>@hisse.Sektor</td>
-					<td>@hisse.Fiyat.ToString("C")</td>
-					@if (hisse.GunlukDegisim > 0)
-					{
-						<td style="color: green;">%@hisse.GunlukDegisim.ToString("F2")</td>
-					}
-					else if (hisse.GunlukDegisim < 0)
-					{
-						<td style="color: red;">%@hisse.GunlukDegisim.ToString("F2")</td>
-					}
-					else if (hisse.GunlukDegisim == 0)
-					{
-						<td style="color: gray;">%@hisse.GunlukDegisim.ToString("F2")</td>
-					}
-					else
-					{
-						<td>%@hisse.GunlukDegisim.ToString("F2")</td>
-					}
-					<td><a asp-action="Detay" asp-route-id="@hisse.Id">Detay</a></td>
-				</tr>
-			}
-		</tbody>
-	</table>
+<div class="row g-3">
+@foreach (var hisse in Model)
+	{
+		<div class="col-md-3">
+			<partial name="_HisseKart" model="hisse" />
+		</div>
+	}
+	</div>
 }

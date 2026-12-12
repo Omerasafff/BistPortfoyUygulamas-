@@ -3,18 +3,18 @@ using BistPortfoyUygulaması.Services;
 using BistPortfoyUygulaması.Models;
 namespace BistPortfoyUygulaması.Controllers
 {
-    public class HisseController: Controller
+    public class HisseController : Controller
     {
         private readonly IHisseServisi _hisseServisi;
         public HisseController(IHisseServisi hisseServisi)
         {
-           _hisseServisi = hisseServisi;
+            _hisseServisi = hisseServisi;
         }
 
 
         public IActionResult Index()
         {
-            List<Hisse> hisseler = _hisseServisi.TumHisseleriGetir();   
+            List<Hisse> hisseler = _hisseServisi.TumHisseleriGetir();
             return View(hisseler);
 
         }
@@ -47,6 +47,10 @@ namespace BistPortfoyUygulaması.Controllers
         {
             return Content($"Hisse Arama Sayfasına Hoşgeldiniz Hisse Kod: {kod} Sayfa: {sayfa}");
         }
+        public IActionResult PiyasaOzeti()
+        {
+            return View();
 
+        }
     }
 }

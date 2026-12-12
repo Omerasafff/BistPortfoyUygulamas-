@@ -1,0 +1,10 @@
+﻿@model List<Hisse>
+
+<div class="d-flex gap-3 align-items-center small">
+    <span>Toplam: <strong>@Model.Count</strong></span>
+    <span class="text-success">Yükselen: <strong>@Model.Count(h => h.GunlukDegisim > 0)</strong></span>
+    <span class="text-danger">Düşen: <strong>@Model.Count(h => h.GunlukDegisim < 0)</strong></span>
+    <span class="text-warning">Değişmeyen: <strong>@Model.Count(h => h.GunlukDegisim == 0)</strong></span>
+    <span class="text-primary">En Yüksek: <strong>@Model.Max(h => h.GunlukDegisim)</strong></span>
+     <span class="text-primary">En Düşük: <strong>@Model.Min(h => h.GunlukDegisim)</strong></span>
+</div>

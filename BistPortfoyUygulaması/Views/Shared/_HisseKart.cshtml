@@ -1,0 +1,25 @@
+﻿@model Hisse
+
+<div class="card h-100 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Kod - @Model.Ad</h5>
+        <p class="card-text text-muted mb-1">Sektör: @Model.Sektor</p>
+        <p class="card-text mb-1">Fiyat: @Model.Fiyat.ToString("C")</p>
+        <p class="card-text">
+            Günlük Değişim:
+            @if (Model.GunlukDegisim > 0)
+            {
+                <span style="color: green;">%@Model.GunlukDegisim.ToString("F2")</span>
+            }
+            else if (Model.GunlukDegisim < 0)
+            {
+                <span style="color: red;">%@Model.GunlukDegisim.ToString("F2")</span>
+            }
+            else
+            {
+                <span style="color: gray;">%@Model.GunlukDegisim.ToString("F2")</span>
+            }
+        </p>
+        <a asp-controller="Hisse" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Detay</a>
+    </div>
+</div>

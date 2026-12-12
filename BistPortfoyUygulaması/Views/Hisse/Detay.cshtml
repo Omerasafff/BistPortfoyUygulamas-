@@ -1,51 +1,106 @@
 ﻿@model Hisse
 @{
-	ViewData["Title"]= (Model.Ad + " Detayları");
+    ViewData["Title"] = $"{Model.Kod} - Detay";
 }
-@if (Model == null)
-{
-	<p>Hisse bulunamadı.</p>
-}
-else
-{
-	<h2>@Model.Ad Detayları</h2>
-	<table class="table">
-		<tr>
-			<th>Ad</th>
-			<td>@Model.Ad</td>
-		</tr>
-		<tr>
-			<th>Kod</th>
-			<td>@Model.Kod</td>
-		</tr>
-		<tr>
-			<th>Sektör</th>
-			<td>@Model.Sektor</td>
-		</tr>
-		<tr>
-			<th>Fiyat</th>
-			<td>@Model.Fiyat.ToString("C")</td>
-		</tr>
-		<tr>
-			<th>Günlük Değişim</th>
-			@if (Model.GunlukDegisim > 0)
-			{
-				<td style="color: green;">%@Model.GunlukDegisim.ToString("F2")</td>
-			}
-			else if (Model.GunlukDegisim < 0)
-			{
-				<td style="color: red;">%@Model.GunlukDegisim.ToString("F2")</td>
-			}
-			else
-			{
-				<td>%@Model.GunlukDegisim.ToString("F2")</td>
-			}
-		</tr>
-	</table>
-	<a asp-action="Index" class="btn btn-primary">Geri Dön</a>
-}
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h2 class="mb-0">@Model.Kod - @Model.Ad</h2>
+    <span class="badge bg-secondary">@Model.Sektor</span>
+</div>
+
+<div class="row g-4">
+    <!-- Sol Sütun: Fiyat ve Piyasa Verileri -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">
+                Fiyat ve Piyasa Verileri
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <tbody>
+                        <tr>
+                            <th>Anlık Fiyat</th>
+                            <td>@Model.Fiyat.ToString("C")</td>
+                        </tr>
+                        <tr>
+                            <th>Günlük Değişim</th>
+                            <td>
+                                @if (Model.GunlukDegisim > 0)
+                                {
+                                    <span class="text-success fw-bold">%@Model.GunlukDegisim.ToString("F2")</span>
+                                }
+                                else if (Model.GunlukDegisim < 0)
+                                {
+                                    <span class="text-danger fw-bold">%@Model.GunlukDegisim.ToString("F2")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">%@Model.GunlukDegisim.ToString("F2")</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>İşlem Hacmi</th>
+                            <td>@Model.Hacim.ToString("N0") ₺</td>
+                        </tr>
+                        <tr>
+                            <th>Piyasa Değeri</th>
+                            <td>@Model.PiyasaDegeri.ToString("N0") ₺</td>
+                        </tr>
+                        <tr>
+                            <th>52H En Yüksek</th>
+                            <td>@Model.YillikEnYuksek.ToString("C")</td>
+                        </tr>
+                        <tr>
+                            <th>52H En Düşük</th>
+                            <td>@Model.YillikEnDusuk.ToString("C")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ Sütun: Temel Analiz Oranları -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">
+                Temel Analiz Oranları
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <tbody>
+                        <tr>
+                            <th>Dolaşımdaki Lot</th>
+                            <td>@Model.DolasimdakiLot.ToString("N0") Lot</td>
+                        </tr>
+                        <tr>
+                            <th>Fiili Dolaşım Oranı</th>
+                            <td>%@Model.FiiliDolasimOrani.ToString("F2")</td>
+                        </tr>
+                        <tr>
+                            <th>F/K Oranı</th>
+                            <td>@Model.FKOrani.ToString("F2")</td>
+                        </tr>
+                        <tr>
+                            <th>PD/DD</th>
+                            <td>@Model.PDDD.ToString("F2")</td>
+                        </tr>
+                        <tr>
+                            <th>Temettü Verimi</th>
+                            <td>%@Model.TemettuVerimi.ToString("F2")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-controller="Hisse" asp-action="Index" class="btn btn-secondary mt-4">Geri Dön</a>
+
 @section Scripts {
-	<script>
-		console.log("Hisse Detay Sayfası Yüklendi");
-	</script>
+    <script>
+        console.log("Hisse Detay Sayfası Yüklendi");
+    </script>
 }
