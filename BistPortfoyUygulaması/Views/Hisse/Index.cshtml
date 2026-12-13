@@ -2,6 +2,17 @@
 @{
 	ViewData["Title"] = "Bist Hisseleri";
 }
+@if (TempData["BasariMesaji"] != null)
+{
+	<div class="alert alert-success">
+		@TempData["BasariMesaji"]
+	</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h2 class="mb-0">Hisselerim</h2>
+	<a href="/Hisse/Ekle" class="btn btn-primary">+ Yeni Hisse Ekle</a>
+</div>
 @if (Model.Count == 0)
 {
 	<p>Hisse verisi bulunmamaktadır.</p>
