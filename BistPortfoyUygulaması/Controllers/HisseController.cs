@@ -26,6 +26,7 @@ namespace BistPortfoyUygulaması.Controllers
             return View();
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Ekle(HisseEkleVM hisse)
         {
             if (!ModelState.IsValid)

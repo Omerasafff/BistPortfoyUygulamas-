@@ -1,47 +1,55 @@
 ﻿@model BistPortfoyUygulaması.ViewModels.HisseEkleVM
 @{
-    ViewData["Title"] = "Yeni Hisse Ekle";
+    ViewData["Title"] = "Hisse Ekle";
 }
 
 <h2 class="mb-4">Portföye Yeni Hisse Ekle</h2>
 
-@Html.ValidationSummary(false, "", new { @class = "text-danger mb-3" })
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
 <div class="row">
     <div class="col-md-6">
-        <form method="post" action="/Hisse/Ekle">
+        <form asp-controller="Hisse" asp-action="Ekle" method="post">
             <div class="mb-3">
-                <label class="form-label fw-bold">Hisse Kodu</label>
-                <input type="text" name="Kod" value="@Model?.Kod" class="form-control" placeholder="Örn: KCHOL" />
+                <label asp-for="Ad" class="form-label fw-bold"></label>
+                <input asp-for="Ad" class="form-control" placeholder="Örn: Aselsan" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label class="form-label fw-bold">Şirket Adı</label>
-                <input type="text" name="Ad" value="@Model?.Ad" class="form-control" placeholder="Örn: Koç Holding" />
+                <label asp-for="Kod" class="form-label fw-bold"></label>
+                <input asp-for="Kod" class="form-control" placeholder="Örn: ASELS" />
+                <span asp-validation-for="Kod" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label class="form-label fw-bold">Fiyat (₺)</label>
-                <input type="number" step="0.01" name="Fiyat" value="@Model?.Fiyat" class="form-control" placeholder="Örn: 75,50" />
+                <label asp-for="Fiyat" class="form-label fw-bold"></label>
+                <input asp-for="Fiyat" class="form-control" placeholder="Örn: 75,50" />
+                <span asp-validation-for="Fiyat" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label class="form-label fw-bold">Miktar (Lot)</label>
-                <input type="number" name="Miktar" value="@Model?.Miktar" class="form-control" placeholder="Örn: 100" />
+                <label asp-for="Miktar" class="form-label fw-bold"></label>
+                <input asp-for="Miktar" class="form-control" placeholder="Örn: 100" />
+                <span asp-validation-for="Miktar" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label class="form-label fw-bold">Sektör</label>
-                <input type="text" name="Sektor" value="@Model?.Sektor" class="form-control" placeholder="Örn: Holding" />
+                <label asp-for="Sektor" class="form-label fw-bold"></label>
+                <input asp-for="Sektor" class="form-control" placeholder="Örn: Savunma" />
+                <span asp-validation-for="Sektor" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label class="form-label fw-bold">Günlük Değişim (%)</label>
-                <input type="number" step="0.01" name="GunlukDegisim" value="@Model?.GunlukDegisim" class="form-control" placeholder="Örn: 2,40" />
+                <label asp-for="GunlukDegisim" class="form-label fw-bold"></label>
+                <input asp-for="GunlukDegisim" class="form-control" placeholder="Örn: 2,40" />
+                <span asp-validation-for="GunlukDegisim" class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-success">Kaydet</button>
-            <a href="/Hisse/Index" class="btn btn-secondary ms-2">İptal</a>
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Ekle</button>
+                <a asp-action="Index" class="btn btn-secondary ms-2">İptal</a>
+            </div>
         </form>
     </div>
 </div>
