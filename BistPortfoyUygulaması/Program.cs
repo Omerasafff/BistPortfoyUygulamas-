@@ -22,6 +22,13 @@ app.Use(async (context, next) =>
     Console.WriteLine($"Response: {context.Response.StatusCode}");
 });
 app.UseHttpsRedirection();
+var desteklenenKulturler = new[] { "tr-TR" };
+var kulturAyarlari = new RequestLocalizationOptions()
+    .SetDefaultCulture("tr-TR")
+    .AddSupportedCultures(desteklenenKulturler)
+    .AddSupportedUICultures(desteklenenKulturler);
+
+app.UseRequestLocalization(kulturAyarlari);
 app.UseRouting();
 app.UseAuthorization();
 app.MapStaticAssets();

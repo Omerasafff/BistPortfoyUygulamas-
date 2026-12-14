@@ -25,22 +25,30 @@ namespace BistPortfoyUygulaması.Controllers
         {
             return View();
         }
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Ekle(HisseEkleVM hisse)
         {
+            string kontrol = _hisseServisi.HisseKontrol(hisse.Kod);
+            if (kontrol != "OK")
+            {
+                ModelState.AddModelError(string.Empty, kontrol);
+            }
             if (!ModelState.IsValid)
             {
                 return View(hisse);
             }
+
             Hisse yeniHisse = new Hisse
             {
                 Ad = hisse.Ad,
                 Kod = hisse.Kod.ToUpper(),
-                Fiyat = hisse.Fiyat,
-                Miktar = hisse.Miktar,
+                Fiyat = hisse.Fiyat.Value,
+                Miktar = hisse.Miktar.Value,
                 Sektor = hisse.Sektor,
-                GunlukDegisim = hisse.GunlukDegisim
+                GunlukDegisim = hisse.GunlukDegisim.Value
             };
             _hisseServisi.HisseEkle(yeniHisse);
             TempData["BasariliMesaj"] = $"{yeniHisse.Ad} ({yeniHisse.Kod}) başarıyla eklendi.";

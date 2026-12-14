@@ -5,6 +5,7 @@ namespace BistPortfoyUygulaması.Services
     {
            List<Hisse> TumHisseleriGetir();
         Hisse? HisseGetir(int id);
+        string HisseKontrol(string? kod);
         void HisseEkle(Hisse yeniHisse);
     }
 }

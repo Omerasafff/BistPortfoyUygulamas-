@@ -16,7 +16,22 @@ namespace BistPortfoyUygulaması.Services
         {
             return _hisseler;
         }
+        public string HisseKontrol(string? kod)
+        {
+           
+            if (string.IsNullOrWhiteSpace(kod))
+            {
+                return "OK";
+            }
 
+         
+            if (_hisseler.Any(h => h.Kod.Equals(kod.Trim(), StringComparison.OrdinalIgnoreCase)))
+            {
+                return "Bu hisse zaten mevcut.";
+            }
+
+            return "OK";
+        }
         public Hisse? HisseGetir(int id)
         {
             return _hisseler.FirstOrDefault(h => h.Id == id);
