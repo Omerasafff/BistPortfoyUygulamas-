@@ -1,4 +1,5 @@
 ﻿using BistPortfoyUygulaması.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace BistPortfoyUygulaması.Services
 {
@@ -16,22 +17,38 @@ namespace BistPortfoyUygulaması.Services
         {
             return _hisseler;
         }
-        public string HisseKontrol(string? kod)
+        public string HisseKontrol(string? kod, string? ad)
         {
-           
-            if (string.IsNullOrWhiteSpace(kod))
+            if (!string.IsNullOrWhiteSpace(kod) &&
+                _hisseler.Any(h => h.Kod.Equals(kod.Trim(), StringComparison.CurrentCultureIgnoreCase)))
             {
-                return "OK";
+                return "KOD_MEVCUT";
             }
 
-         
-            if (_hisseler.Any(h => h.Kod.Equals(kod.Trim(), StringComparison.OrdinalIgnoreCase)))
+            if (!string.IsNullOrWhiteSpace(ad) &&
+                _hisseler.Any(h => h.Ad.Equals(ad.Trim(), StringComparison.CurrentCultureIgnoreCase)))
             {
-                return "Bu hisse zaten mevcut.";
+                return "AD_MEVCUT";
             }
 
             return "OK";
         }
+        public void HisseSil(string? kod)
+        {
+            if (string.IsNullOrWhiteSpace(kod))
+            {
+                return;
+            }
+
+            var silinecekHisse = _hisseler.FirstOrDefault(h =>
+                h.Kod.Equals(kod.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+            if (silinecekHisse != null)
+            {
+                _hisseler.Remove(silinecekHisse);
+            }
+        }
+
         public Hisse? HisseGetir(int id)
         {
             return _hisseler.FirstOrDefault(h => h.Id == id);

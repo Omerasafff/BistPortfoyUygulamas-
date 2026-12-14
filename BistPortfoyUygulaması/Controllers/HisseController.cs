@@ -31,14 +31,14 @@ namespace BistPortfoyUygulaması.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Ekle(HisseEkleVM hisse)
         {
-            string kontrol = _hisseServisi.HisseKontrol(hisse.Kod);
-            if (kontrol != "OK")
+            string kontrol = _hisseServisi.HisseKontrol(hisse.Kod, hisse.Ad);
+            if (kontrol == "KOD_MEVCUT")
             {
-                ModelState.AddModelError(string.Empty, kontrol);
+                ModelState.AddModelError(nameof(HisseEkleVM.Kod), "Bu hisse kodu portföyde zaten mevcut.");
             }
-            if (!ModelState.IsValid)
+            else if (kontrol == "AD_MEVCUT")
             {
-                return View(hisse);
+                ModelState.AddModelError(nameof(HisseEkleVM.Ad), "Bu şirket adı portföyde zaten mevcut.");
             }
 
             Hisse yeniHisse = new Hisse
@@ -76,6 +76,15 @@ namespace BistPortfoyUygulaması.Controllers
                 }
 
             }
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Sil(string kod)
+        {
+            _hisseServisi.HisseSil(kod);
+
+            TempData["BasariliMesaj"] = $"{kod?.Trim().ToUpper()} portföyden silindi.";
+            return RedirectToAction(nameof(Index));
         }
         public IActionResult Ara(string? kod, int sayfa = 1)
         {

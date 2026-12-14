@@ -11,4 +11,15 @@
         </p>
         <a asp-controller="Hisse" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Detay</a>
     </div>
+    <div class="card-body">
+        <!-- Mevcut hisse adı, kod, fiyat, rozet bilgileri burada duruyor -->
+
+        <div class="mt-3 text-end">
+            <form asp-controller="Hisse" asp-action="Sil" method="post" class="d-inline"
+                  onsubmit="return confirm('@Model.Kod hissesini portföyden silmek istediğinize emin misiniz?');">
+                <input type="hidden" name="kod" value="@Model.Kod" />
+                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+            </form>
+        </div>
+    </div>
 </div>
