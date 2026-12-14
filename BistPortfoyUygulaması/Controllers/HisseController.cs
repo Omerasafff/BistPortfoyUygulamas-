@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using BistPortfoyUygulaması.Models;
 using BistPortfoyUygulaması.Services;
-using BistPortfoyUygulaması.Models;
 using BistPortfoyUygulaması.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using static System.Collections.Specialized.BitVector32;
 namespace BistPortfoyUygulaması.Controllers
 {
     public class HisseController : Controller
@@ -16,7 +17,16 @@ namespace BistPortfoyUygulaması.Controllers
         public IActionResult Index()
         {
             List<Hisse> hisseler = _hisseServisi.TumHisseleriGetir();
+            var yeni=Request.Cookies["SonArananHisse"];
+            if(yeni != null)
+            {
+               var sonArananHisse = _hisseServisi.TumHisseleriGetir().FirstOrDefault(h => h.Kod.Equals(yeni, StringComparison.CurrentCultureIgnoreCase));
+               ViewBag.SonArananHisse = sonArananHisse;
+            }
+            ViewBag.IzlemeListesi = HttpContext.Session.NesneOku<List<string>>("IzlemeListesi") ?? [];
             return View(hisseler);
+            
+            
 
         }
 
@@ -54,6 +64,81 @@ namespace BistPortfoyUygulaması.Controllers
             TempData["BasariliMesaj"] = $"{yeniHisse.Ad} ({yeniHisse.Kod}) başarıyla eklendi.";
             return RedirectToAction("Index");
         }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult IzlemeListesiDegistir(string kod)
+        {
+            // 1. Kapı kontrolü: Kod boşsa veya portföyde böyle bir hisse yoksa işlem yapmadan dön
+            if (string.IsNullOrWhiteSpace(kod) ||
+                !_hisseServisi.TumHisseleriGetir().Any(h => h.Kod.Equals(kod.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            string temizKod = kod.Trim().ToUpper();
+
+            
+            var izlemeListesi = HttpContext.Session.NesneOku<List<string>>("IzlemeListesi") ?? new List<string>();
+
+            // 3. Listede zaten varsa çıkar, yoksa ekle
+            if (izlemeListesi.Contains(temizKod))
+            {
+                izlemeListesi.Remove(temizKod);
+                TempData["BasariliMesaj"] = $"{temizKod} izleme listesinden çıkarıldı.";
+            }
+            else
+            {
+                izlemeListesi.Add(temizKod);
+                TempData["BasariliMesaj"] = $"{temizKod} izleme listesine eklendi.";
+            }
+
+            // 4. Değişen listeyi Session'a mutlaka geri yaz
+            HttpContext.Session.NesneYaz("IzlemeListesi", izlemeListesi);
+
+            return RedirectToAction(nameof(Index));
+        }
+        [HttpGet]
+        public IActionResult Detay(string kod)
+        {
+            if (string.IsNullOrWhiteSpace(kod))
+            {
+              return   RedirectToAction(nameof(Index));
+            }
+            else
+            {
+                string temizKod = kod.Trim().ToUpper();
+              var  arama= _hisseServisi.TumHisseleriGetir().FirstOrDefault(h => h.Kod.Equals(temizKod, StringComparison.CurrentCultureIgnoreCase));
+                if (arama == null)
+                {
+                    TempData["HataMesaji"] = $"{temizKod} kodlu hisse portföyde bulunamadı.";
+                    return RedirectToAction(nameof(Index));
+                }
+                else
+                {
+                    Response.Cookies.Append("SonArananHisse", temizKod, new CookieOptions
+                    {
+                        SameSite = SameSiteMode.Lax,
+                        HttpOnly = true,
+                        Expires = DateTimeOffset.Now.AddDays(7),
+                    });
+                    
+                        return View(arama);
+                    
+                }
+
+
+
+            }
+
+
+
+
+
+        }
+
+
         public IActionResult Detay(int? id)
         {
 
@@ -77,6 +162,7 @@ namespace BistPortfoyUygulaması.Controllers
 
             }
         }
+       
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Sil(string kod)

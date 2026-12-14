@@ -8,7 +8,22 @@
 		@TempData["BasariMesaji"]
 	</div>
 }
+@{
+	var sonHisse = ViewBag.SonArananHisse as Hisse;
+	var izlemeListesi = ViewBag.IzlemeListesi as List<string> ?? new List<string>();
+}
 
+@if (sonHisse != null)
+{
+	<div class="alert alert-info d-flex justify-content-between align-items-center">
+		<span>
+			Son aranan hisse: <strong>@sonHisse.Kod</strong> - @sonHisse.Ad
+		</span>
+		<a asp-controller="Hisse" asp-action="Detay" asp-route-kod="@sonHisse.Kod" class="btn btn-sm btn-outline-primary">
+			Tekrar İncele
+		</a>
+	</div>
+}
 <div class="d-flex justify-content-between align-items-center mb-3">
 	<h2 class="mb-0">Hisselerim</h2>
 	<a asp-action="Ekle" class="btn btn-primary">Yeni Hisse Ekle</a>

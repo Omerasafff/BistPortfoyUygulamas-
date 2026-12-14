@@ -5,6 +5,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<IHisseServisi, HisseServisi>();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(o =>
+{
+    o.IdleTimeout = TimeSpan.FromMinutes(20); // 20 dk işlem yapılmazsa oturum temizlenir
+    o.Cookie.HttpOnly = true; // JavaScript erişimini engeller
+    o.Cookie.IsEssential = true; // Çerez onayından bağımsız temel oturum çerezi
+});
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -31,6 +38,7 @@ var kulturAyarlari = new RequestLocalizationOptions()
 app.UseRequestLocalization(kulturAyarlari);
 app.UseRouting();
 app.UseAuthorization();
+app.UseSession();
 app.MapStaticAssets();
 app.MapControllerRoute(
    name: "bistDetay",
