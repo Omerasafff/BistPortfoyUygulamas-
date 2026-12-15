@@ -1,3 +1,42 @@
-﻿@{ ViewData["Title"] = "Piyasa Özeti"; }
+﻿@using BistPortfoyUygulaması.ViewModels
+@model List<SektorOzetVM>
+@{
+    ViewData["Title"] = "Piyasa Özeti";
+}
+
 <h2>Piyasa Özeti</h2>
 <vc:piyasa-ozeti></vc:piyasa-ozeti>
+
+<hr class="my-4" />
+<h4 class="mb-3">Sektör Bazlı Özet (Hacme Göre Sıralı)</h4>
+
+@if (Model.Count == 0)
+{
+    <p>Sektör verisi bulunamadı.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Sektör</th>
+                    <th>Hisse Sayısı</th>
+                    <th>Ortalama Fiyat</th>
+                    <th>Toplam İşlem Hacmi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.SektorAdi</td>
+                        <td>@item.HisseSayisi Adet</td>
+                        <td>@item.OrtalamaFiyat.ToString("C")</td>
+                        <td>@item.ToplamHacim.ToString("N0") ₺</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,4 +1,5 @@
-﻿@model  List<Hisse> 
+﻿@using BistPortfoyUygulaması.ViewModels
+@model HisseListeVM
 @{
 	ViewData["Title"] = "Bist Hisseleri";
 }
@@ -25,17 +26,62 @@
 	</div>
 }
 <div class="d-flex justify-content-between align-items-center mb-3">
-	<h2 class="mb-0">Hisselerim</h2>
+	<h2 class="mb-0">@(Model.IzlemeListesiMi ? "Hisselerim" : "Bist Hisseleri")</h2>
+	<h2 class="mb-0">Toplam Hisse: @Model.ToplamKayit</h2>
 	<a asp-action="Ekle" class="btn btn-primary">Yeni Hisse Ekle</a>
 </div>
-@if (Model.Count == 0)
+<form method="get" asp-action="Index" class="row g-2 mb-4">
+	@if (Model.IzlemeListesiMi)
+	{
+		<input type="hidden" name="IzlemeListesiMi" value="true" />
+	}
+
+	<div class="col-md-4">
+		<select name="SecilenSektor" class="form-select">
+			<option value="">Tüm Sektörler</option>
+			@foreach (var sektor in Model.Sektorler)
+			{
+				<option value="@sektor" selected="@(Model.SecilenSektor == sektor)">@sektor</option>
+			}
+		</select>
+	</div>
+
+	<div class="col-md-4">
+		<select name="Secenek" class="form-select">
+			<option value="" selected="@(string.IsNullOrEmpty(Model.Secenek))">Hisse Adı (A-Z)</option>
+			<option value="EnYuksek" selected="@(Model.Secenek == "EnYuksek")">Fiyat (En Yüksek)</option>
+			<option value="EnDusuk" selected="@(Model.Secenek == "EnDusuk")">Fiyat (En Düşük)</option>
+		</select>
+	</div>
+
+	<div class="col-md-4 d-flex gap-2">
+		<button type="submit" class="btn btn-primary w-100">Filtrele</button>
+		<a asp-action="Index" asp-route-IzlemeListesiMi="@Model.IzlemeListesiMi" class="btn btn-outline-secondary">Sıfırla</a>
+	</div>
+</form>
+
+@if (Model.ToplamSayfa > 1)
+{
+	<nav class="mt-4">
+		<ul class="pagination justify-content-center">
+			@for (int i = 1; i <= Model.ToplamSayfa; i++)
+			{
+				<li class="page-item @(i == Model.SayfaNumarasi ? "active" : "")">
+					<a class="page-link" asp-action="Index" asp-route-SayfaNumarasi="@i" asp-route-SecilenSektor="@Model.SecilenSektor" asp-route-Secenek="@Model.Secenek" asp-route-IzlemeListesiMi="@Model.IzlemeListesiMi">@i</a>
+				</li>
+			}
+		</ul>
+	</nav>
+}
+
+@if (Model.Hisseler.Count == 0)
 {
 	<p>Hisse verisi bulunmamaktadır.</p>
 }
 else 
 {
 <div class="row g-3">
-@foreach (var hisse in Model)
+@foreach (var hisse in Model.Hisseler)
 	{
 		<div class="col-md-3">
 			<partial name="_HisseKart" model="hisse" />
@@ -43,3 +89,13 @@ else
 	}
 	</div>
 }
+
+
+
+
+
+
+
+
+
+

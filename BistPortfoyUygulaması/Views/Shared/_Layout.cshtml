@@ -25,15 +25,17 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Hisse" asp-action="Index">Hisseler</a>
+						</li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hisse" asp-action="Index">Hisselerim</a>
+                                <a class="nav-link text-dark" asp-route-IzlemeListesiMi="true" asp-controller="Hisse" asp-action="Index">Hisselerim</a>
                             </li>
                            
                              <li class="nav-item">
                            <a class="nav-link text-dark" asp-area="" asp-controller="Hisse" asp-action="PiyasaOzeti">Piyasa Özeti</a>
+							</li>
                                 <li class="nav-item ms-auto">
                                     @await Component.InvokeAsync("IzlemeSayaci")
-                                </li>
+                                
                         </li>
                     </ul>
                 </div>

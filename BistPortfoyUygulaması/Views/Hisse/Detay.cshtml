@@ -98,6 +98,22 @@
 </div>
 
 <a asp-controller="Hisse" asp-action="Index" class="btn btn-secondary mt-4">Geri Dön</a>
+@{
+	var benzerHisseler = ViewBag.BenzerHisseler as List<Hisse> ?? new List<Hisse>();
+}
+@if (benzerHisseler.Count > 0)
+{
+	<h3 class="mt-5">Benzer Hisseler</h3>
+	<div class="row g-3 mt-2">
+		@foreach (var hisse in benzerHisseler)
+		{
+			<div class="col-md-3">
+				<partial name="_HisseKart" model="hisse" />
+			</div>
+		}
+	</div>
+}
+
 
 @section Scripts {
     <script>

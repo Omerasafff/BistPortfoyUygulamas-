@@ -14,8 +14,9 @@ namespace BistPortfoyUygulaması.Controllers
         }
 
 
-        public IActionResult Index()
+        public IActionResult Index(bool IzlemeListesiMi = false,string? SecilenSektor = null,string? Secenek = null,int SayfaNumarasi = 1)
         {
+           
             List<Hisse> hisseler = _hisseServisi.TumHisseleriGetir();
             var yeni=Request.Cookies["SonArananHisse"];
             if(yeni != null)
@@ -23,10 +24,41 @@ namespace BistPortfoyUygulaması.Controllers
                var sonArananHisse = _hisseServisi.TumHisseleriGetir().FirstOrDefault(h => h.Kod.Equals(yeni, StringComparison.CurrentCultureIgnoreCase));
                ViewBag.SonArananHisse = sonArananHisse;
             }
-            ViewBag.IzlemeListesi = HttpContext.Session.NesneOku<List<string>>("IzlemeListesi") ?? [];
-            return View(hisseler);
-            
-            
+         
+            var izlemeListesi = HttpContext.Session.NesneOku<List<string>>("IzlemeListesi") ?? [];
+            ViewBag.IzlemeListesi = izlemeListesi;
+            IEnumerable<Hisse> sorgu = hisseler;
+            if (IzlemeListesiMi)
+            {
+                sorgu = sorgu.Where(h => izlemeListesi.Contains(h.Kod));
+            }
+            if (!string.IsNullOrWhiteSpace(SecilenSektor))
+            {
+                sorgu = sorgu.Where(h => h.Sektor != null && h.Sektor.Equals(SecilenSektor, StringComparison.CurrentCultureIgnoreCase));
+            }
+            sorgu = Secenek switch
+            {
+                "EnYuksek" => sorgu.OrderByDescending(h => h.Fiyat),
+                "EnDusuk" => sorgu.OrderBy(h => h.Fiyat),
+                _=> sorgu.OrderBy(h => h.Ad)
+            };
+            int toplamKayit = sorgu.Count();
+            int toplamSayfa = Math.Max(1, (int)Math.Ceiling((double)toplamKayit / 10));
+            SayfaNumarasi = Math.Clamp(SayfaNumarasi, 1, toplamSayfa);
+            sorgu = sorgu.Skip((SayfaNumarasi - 1) * 10).Take(10);
+            var vm = new HisseListeVM
+            {
+                Hisseler = sorgu.ToList(),
+                IzlemeListesiMi = IzlemeListesiMi,
+                SecilenSektor = SecilenSektor,
+                Secenek = Secenek,
+                SayfaNumarasi = SayfaNumarasi,
+                Sektorler = hisseler.Select(h => h.Sektor).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList(),
+                ToplamKayit = toplamKayit,
+                ToplamSayfa = toplamSayfa
+            };
+            return View(vm);
+
 
         }
 
@@ -104,12 +136,12 @@ namespace BistPortfoyUygulaması.Controllers
         {
             if (string.IsNullOrWhiteSpace(kod))
             {
-              return   RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index));
             }
             else
             {
                 string temizKod = kod.Trim().ToUpper();
-              var  arama= _hisseServisi.TumHisseleriGetir().FirstOrDefault(h => h.Kod.Equals(temizKod, StringComparison.CurrentCultureIgnoreCase));
+                var arama = _hisseServisi.TumHisseleriGetir().FirstOrDefault(h => h.Kod.Equals(temizKod, StringComparison.CurrentCultureIgnoreCase));
                 if (arama == null)
                 {
                     TempData["HataMesaji"] = $"{temizKod} kodlu hisse portföyde bulunamadı.";
@@ -123,23 +155,36 @@ namespace BistPortfoyUygulaması.Controllers
                         HttpOnly = true,
                         Expires = DateTimeOffset.Now.AddDays(7),
                     });
-                    
-                        return View(arama);
-                    
+                    var tumHisseler = _hisseServisi.TumHisseleriGetir();
+
+                    if (!string.IsNullOrWhiteSpace(arama.Sektor))
+                    {
+                        ViewBag.BenzerHisseler = tumHisseler
+                            .Where(h => h.Sektor != null
+                                     && h.Sektor.Equals(arama.Sektor, StringComparison.CurrentCultureIgnoreCase)
+                                     && !h.Kod.Equals(temizKod, StringComparison.CurrentCultureIgnoreCase))
+                            .Take(3)
+                            .ToList();
+                    }
+                    else
+                    {
+                        ViewBag.BenzerHisseler = new List<Hisse>();
+                    }
+
+                    return View(arama);
+
+
+
                 }
+
+
 
 
 
             }
 
-
-
-
-
         }
-
-
-        public IActionResult Detay(int? id)
+    /*    public IActionResult Detay(int? id)
         {
 
 
@@ -162,7 +207,7 @@ namespace BistPortfoyUygulaması.Controllers
 
             }
         }
-       
+      */ 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Sil(string kod)
@@ -172,14 +217,24 @@ namespace BistPortfoyUygulaması.Controllers
             TempData["BasariliMesaj"] = $"{kod?.Trim().ToUpper()} portföyden silindi.";
             return RedirectToAction(nameof(Index));
         }
-        public IActionResult Ara(string? kod, int sayfa = 1)
-        {
-            return Content($"Hisse Arama Sayfasına Hoşgeldiniz Hisse Kod: {kod} Sayfa: {sayfa}");
-        }
-        public IActionResult PiyasaOzeti()
-        {
-            return View();
+       public IActionResult PiyasaOzeti()
+{
+    var tumHisseler = _hisseServisi.TumHisseleriGetir();
 
-        }
+    var sektorOzetleri = tumHisseler
+        .Where(h => !string.IsNullOrWhiteSpace(h.Sektor))
+        .GroupBy(h => h.Sektor!)
+        .Select(g => new SektorOzetVM
+        {
+            SektorAdi = g.Key,
+            HisseSayisi = g.Count(),
+            OrtalamaFiyat = g.Average(h => h.Fiyat), // SektorOzetVM içinde OrtalamaDegisim yazdıysan ikisini aynı isim yap
+            ToplamHacim = g.Sum(h => h.Hacim)
+        })
+        .OrderByDescending(s => s.ToplamHacim)
+        .ToList();
+
+    return View(sektorOzetleri);
+}
     }
 }
